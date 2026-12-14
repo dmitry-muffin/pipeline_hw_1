@@ -50,7 +50,7 @@
         published_ports:
           - "{{ container_port }}:{{ container_port }}"
         env:
-          PORT: "{{ container_port }}"
+          PORT: "{{ container_port | string }}"
 
     - name: Check public status codes endpoint
       ansible.builtin.uri:
