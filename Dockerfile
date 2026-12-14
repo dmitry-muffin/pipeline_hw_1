@@ -9,4 +9,6 @@ RUN mvn --batch-mode --no-transfer-progress clean package
 FROM eclipse-temurin:17-jre
 WORKDIR /app
 COPY --from=build /app/target/pipeline_hw_1-1.0-SNAPSHOT.jar app.jar
+EXPOSE 8080
+USER 10001
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

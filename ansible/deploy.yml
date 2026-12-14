@@ -1,0 +1,43 @@
+---
+- name: Deploy the HTTP status code application
+  hosts: app_servers
+  become: true
+  gather_facts: false
+
+  vars:
+    container_name: http-status-codes
+    container_port: 8080
+
+  tasks:
+    - name: Install Docker SDK for Ansible modules
+      ansible.builtin.apt:
+        name: python3-docker
+        state: present
+        update_cache: true
+
+    - name: Pull and run the requested application image
+      community.docker.docker_container:
+        name: "{{ container_name }}"
+        image: "{{ app_image }}"
+        pull: true
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "{{ container_port }}:{{ container_port }}"
+        env:
+          PORT: "{{ container_port }}"
+
+    - name: Check public status codes endpoint
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}:{{ container_port }}/status-codes"
+        method: GET
+        status_code: 200
+        return_content: true
+      delegate_to: localhost
+      become: false
+      register: app_response
+      retries: 10
+      delay: 3
+      until: >-
+        app_response.status | default(0) == 200 and
+        '500 Internal Server Error' in (app_response.content | default(''))
