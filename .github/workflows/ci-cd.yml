@@ -1,0 +1,31 @@
+name: Java CI/CD
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build and test Java project
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Java 17 and Maven cache
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Build and run tests
+        run: mvn --batch-mode --no-transfer-progress clean verify
+      - name: Upload executable JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: java-app-${{ github.run_number }}
+          path: target/pipeline_hw_1-1.0-SNAPSHOT.jar
+          if-no-files-found: error
+          retention-days: 14
